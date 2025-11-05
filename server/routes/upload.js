@@ -1,61 +1,7 @@
 import express from "express";
-import multer from "multer";
-import path from "path";
-import { fileURLToPath } from "url";
-import fs from "fs";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { upload } from "../config/cloudinary.js";
 
 const router = express.Router();
-
-// Create uploads directory if it doesn't exist
-const uploadsDir = path.join(__dirname, "../uploads");
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-// Configure multer for file upload
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, uploadsDir);
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    cb(
-      null,
-      file.fieldname + "-" + uniqueSuffix + path.extname(file.originalname)
-    );
-  },
-});
-
-const fileFilter = (req, file, cb) => {
-  // Accept images and PDFs only
-  const allowedMimeTypes = [
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/gif",
-    "image/webp",
-    "application/pdf",
-  ];
-
-  if (allowedMimeTypes.includes(file.mimetype)) {
-    return cb(null, true);
-  } else {
-    cb(
-      new Error("Only images (JPEG, PNG, GIF, WebP) and PDF files are allowed!")
-    );
-  }
-};
-
-const upload = multer({
-  storage: storage,
-  limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
-  },
-  fileFilter: fileFilter,
-});
 
 // Upload single file
 router.post("/single", upload.single("document"), (req, res) => {
@@ -64,13 +10,13 @@ router.post("/single", upload.single("document"), (req, res) => {
       return res.status(400).json({ message: "No file uploaded" });
     }
 
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const fileUrl = req.file.path; // Cloudinary URL
     res.json({
       message: "File uploaded successfully",
       fileUrl: fileUrl,
       filename: req.file.filename,
       originalName: req.file.originalname,
-      size: req.file.size,
+      size: req.file.bytes,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -107,7 +53,8 @@ router.post("/menu-image", upload.single("image"), (req, res) => {
       return res.status(400).json({ message: "No image uploaded" });
     }
 
-    const imageUrl = `/uploads/${req.file.filename}`;
+    // Cloudinary returns the URL in req.file.path
+    const imageUrl = req.file.path;
     res.json({
       message: "Image uploaded successfully",
       imageUrl: imageUrl,
@@ -118,18 +65,12 @@ router.post("/menu-image", upload.single("image"), (req, res) => {
   }
 });
 
-// Delete file
-router.delete("/:filename", (req, res) => {
+// Delete file (Cloudinary)
+router.delete("/:publicId", async (req, res) => {
   try {
-    const filename = req.params.filename;
-    const filePath = path.join(uploadsDir, filename);
-
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-      res.json({ message: "File deleted successfully" });
-    } else {
-      res.status(404).json({ message: "File not found" });
-    }
+    const publicId = req.params.publicId;
+    // Note: Implement Cloudinary deletion if needed
+    res.json({ message: "File deletion not implemented for cloud storage" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

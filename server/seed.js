@@ -151,7 +151,7 @@ const seedDatabase = async () => {
         price: 24.0,
         categoryId: categories[1]._id,
         imageUrl:
-          "https://images.unsplash.com/photo-1467003909585-2f8a72700288",
+          "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400",
         availability: true,
         tags: ["fish", "healthy"],
       },
